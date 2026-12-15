@@ -91,6 +91,83 @@ HTML header: <title>dCache 12.0 Release Notes</title>
 
 We want to thank Shawn McKee and Niklas Edmundsson for their contributions.
 
+## Release 12.0.9
+
+### pool
+
+SciTags fireflies describe transfers more accurately: the flow-id names the connection that carries the data, also for third-party copies, end markers report the right start and end times, and the syslog HOSTNAME is the pool's host name. With `pool.firefly.storage-statistics` enabled, end markers also report the result code, file size, I/O mode, mover queue time and pool name. See [#8304](https://github.com/dCache/dcache/issues/8304), [#8305](https://github.com/dCache/dcache/issues/8305) and [#8307](https://github.com/dCache/dcache/issues/8307).
+
+If the firefly collector did not resolve when the pool started, for example because DNS was unavailable after a power outage, transfers failed or finished without notifying the door and without a billing record until the domain was restarted. Fireflies no longer affect transfers, and the collector's name is looked up again until it resolves. See [#8398](https://github.com/dCache/dcache/issues/8398).
+
+A migration job in limit mode could treat a file as migrated and update or delete the source replica even though no copy had been created. Such files are now finished with a note about the replica deficit and the source is left unchanged. Partial success, with at least one but fewer copies than requested, is still accepted. See [#8294](https://github.com/dCache/dcache/issues/8294).
+
+Migration tasks that failed because of lock contention, for example when pools replicate hot files to each other, were retried in lockstep. A failed task now releases the replica lock and waits 10 seconds, plus a random delay of up to 10 seconds after lock contention, before it is retried.
+
+When the GET response of an HTTP-TPC pull that requires checksum verification carried no checksum, the check of the HEAD fallback was inverted: a pull succeeded unverified if the HEAD response had no checksum either, and failed with "no checksum in HEAD response" if only the HEAD response had one (e.g. Dynafed). Pulls are now verified, and pulls from dCache 12.0 and 12.1 sources are verified with the file's adler32 checksum. See [#8355](https://github.com/dCache/dcache/issues/8355).
+
+### webdav
+
+The WebDAV door now sends the SciTags fireflies for uploads and downloads it relays; pools no longer send them for these transfers. Fireflies can be configured for the whole site with the new `dcache.enable.firefly` and `dcache.firefly.*` properties, to which the `pool.*` and the new `webdav.*` firefly properties default. Sites that enabled fireflies with `pool.enable.firefly` only must also set `webdav.enable.firefly` or `dcache.enable.firefly`.
+
+Checksums that a client sends with an upload in a `Digest` (RFC 3230) or `Repr-Digest` (RFC 9530) header were ignored. They are now stored and used to verify the upload.
+
+If a request carried both `Want-Digest` and `Want-Repr-Digest`, the door and pools answered only `Want-Repr-Digest`, so files with only an adler32 checksum got no checksum and HTTP-TPC pulls from dCache 12.0 and later were not verified. Each header is now answered on its own. See [#8355](https://github.com/dCache/dcache/issues/8355).
+
+A request to `/.well-known/` without an endpoint name returned HTTP 500 with a stack trace, also in the frontend; it now returns 404.
+
+
+### Changelog 12.0.8..12.0.9
+
+<!-- git log 12.0.8..12.0.9 -no-merges -format='[%h](https://github.com/dcache/dcache/commit/%H)%n:   %s%n' -->
+
+[dc4eedf535](https://github.com/dcache/dcache/commit/dc4eedf5352935ae17d7e8c2b57bbf152098a659)
+:   [maven-release-plugin] prepare release 12.0.9
+
+[cb451aa8c0](https://github.com/dcache/dcache/commit/cb451aa8c0f0fadbe43c18356b4dc702a719add9)
+:   webdav: return 404 for well-known requests without child after ./well-known/
+
+[fc691db8c1](https://github.com/dcache/dcache/commit/fc691db8c14553f8897a2afda290aa34f5fded97)
+:   migration: finish zero-copy limit deficits without source changes (#8384)
+
+[b3cd30e486](https://github.com/dcache/dcache/commit/b3cd30e4867a91b8eb6fb7f6eaeaca5b10a086f3)
+:   fix(migration): back off after lock contention
+
+[54a1074c50](https://github.com/dcache/dcache/commit/54a1074c50f2ddf936687ba0b43b4d73731eb9b5)
+:   pool: an unresolved firefly collector must not fail transfers
+
+[43bdb391ec](https://github.com/dcache/dcache/commit/43bdb391eca92f5d48f070137e5d9107e59980e0)
+:   pool: fix checksum verification in the HEAD fallback of HTTP-TPC pulls
+
+[7ed1e3ab87](https://github.com/dcache/dcache/commit/7ed1e3ab87e6eeba9b9703d7007063e042bad336)
+:   webdav: take upload checksums from Digest and Repr-Digest
+
+[d1eb19a409](https://github.com/dcache/dcache/commit/d1eb19a409b632af9a89a5139712c1f80b934aa9)
+:   pool, webdav: answer Want-Digest and Want-Repr-Digest independently
+
+[85e37fce7b](https://github.com/dcache/dcache/commit/85e37fce7bed1cd2b7e0bceb74e6685a7f997082)
+:   webdav: send SciTags fireflies for uploads and downloads relayed by the door
+
+[b011e5dded](https://github.com/dcache/dcache/commit/b011e5dded7fb452773d6082d5d7046809eda7df)
+:   pool: add result code, file size, I/O mode, queue time and pool name to firefly storage statistics
+
+[28711ca675](https://github.com/dcache/dcache/commit/28711ca675485d1d654cbd0434811387b3f1a923)
+:   pool: report the data connection in firefly markers of HTTP-TPC transfers
+
+[632e26634e](https://github.com/dcache/dcache/commit/632e26634ecff644b307ef8d164892bb18da1ca6)
+:   pool: fix start-time and end-time of firefly end markers
+
+[072ddfac60](https://github.com/dcache/dcache/commit/072ddfac60c8e1798b5e85881d17c641bba8ccad)
+:   xrootd: take firefly flow-id of third-party copies from the source connection
+
+[dd3d01ae21](https://github.com/dcache/dcache/commit/dd3d01ae21282f6b15384505fed9688c51e9d56b)
+:   pool: take firefly flow-id of client transfers from the data connection
+
+[04a5489774](https://github.com/dcache/dcache/commit/04a548977499f6614f1f16744954c163093b6dcc)
+:   pool: use pool host name as firefly syslog HOSTNAME
+
+[ed0d074e35](https://github.com/dcache/dcache/commit/ed0d074e353b437e53bd09f3aa9ba6e807be7db3)
+:   [maven-release-plugin] prepare for next development iteration
+
 ## Release 12.0.8
 
 ### Changes affecting multiple services

@@ -95,6 +95,90 @@ HTML header: <title>dCache 12.1 Release Notes</title>
  
 We want to thank Jerome Pansanel and Geonmo Ryu for their contributions.
  
+## Release 12.1.2
+
+### frontend
+
+OIDC login from dCache View failed with "Unknown or missing OIDC provider for state=null", because the packaged UI did not send the `state` parameter. See [#8311](https://github.com/dCache/dcache/issues/8311).
+
+### pool
+
+SciTags fireflies describe transfers more accurately: the flow-id names the connection that carries the data, also for third-party copies, end markers report the right start and end times, and the syslog HOSTNAME is the pool's host name. With `pool.firefly.storage-statistics` enabled, end markers also report the result code, file size, I/O mode, mover queue time and pool name. See [#8304](https://github.com/dCache/dcache/issues/8304), [#8305](https://github.com/dCache/dcache/issues/8305) and [#8307](https://github.com/dCache/dcache/issues/8307).
+
+If the firefly collector did not resolve when the pool started, for example because DNS was unavailable after a power outage, transfers failed or finished without notifying the door and without a billing record until the domain was restarted. Fireflies no longer affect transfers, and the collector's name is looked up again until it resolves. See [#8398](https://github.com/dCache/dcache/issues/8398).
+
+A migration job in limit mode could treat a file as migrated and update or delete the source replica even though no copy had been created. Such files are now finished with a note about the replica deficit and the source is left unchanged. Partial success, with at least one but fewer copies than requested, is still accepted. See [#8294](https://github.com/dCache/dcache/issues/8294).
+
+Migration tasks that failed because of lock contention, for example when pools replicate hot files to each other, were retried in lockstep. A failed task now releases the replica lock and waits 10 seconds, plus a random delay of up to 10 seconds after lock contention, before it is retried.
+
+When the GET response of an HTTP-TPC pull that requires checksum verification carried no checksum, the check of the HEAD fallback was inverted: a pull succeeded unverified if the HEAD response had no checksum either, and failed with "no checksum in HEAD response" if only the HEAD response had one (e.g. Dynafed). Pulls are now verified, and pulls from dCache 12.0 and 12.1 sources are verified with the file's adler32 checksum. See [#8355](https://github.com/dCache/dcache/issues/8355).
+
+### webdav
+
+The WebDAV door now sends the SciTags fireflies for uploads and downloads it relays; pools no longer send them for these transfers. Fireflies can be configured for the whole site with the new `dcache.enable.firefly` and `dcache.firefly.*` properties, to which the `pool.*` and the new `webdav.*` firefly properties default. Sites that enabled fireflies with `pool.enable.firefly` only must also set `webdav.enable.firefly` or `dcache.enable.firefly`.
+
+Checksums that a client sends with an upload in a `Digest` (RFC 3230) or `Repr-Digest` (RFC 9530) header were ignored. They are now stored and used to verify the upload.
+
+If a request carried both `Want-Digest` and `Want-Repr-Digest`, the door and pools answered only `Want-Repr-Digest`, so files with only an adler32 checksum got no checksum and HTTP-TPC pulls from dCache 12.0 and later were not verified. Each header is now answered on its own. See [#8355](https://github.com/dCache/dcache/issues/8355).
+
+A request to `/.well-known/` without an endpoint name returned HTTP 500 with a stack trace, also in the frontend; it now returns 404.
+
+
+### Changelog 12.1.1..12.1.2
+
+<!-- git log 12.1.1..12.1.2 -no-merges -format='[%h](https://github.com/dcache/dcache/commit/%H)%n:   %s%n' -->
+
+[6fccbb55b6](https://github.com/dcache/dcache/commit/6fccbb55b6f95cab788f0e5d228b48a276e2b604)
+:   [maven-release-plugin] prepare release 12.1.2
+
+[6d38c1f281](https://github.com/dcache/dcache/commit/6d38c1f281198a9a46f84a17703ae5d461a5ac36)
+:   webdav: return 404 for well-known requests without child after ./well-known/
+
+[7b0fcc066c](https://github.com/dcache/dcache/commit/7b0fcc066c95c7e5754310a479106d1d0f849ea7)
+:   migration: finish zero-copy limit deficits without source changes (#8384)
+
+[3c8a7d5027](https://github.com/dcache/dcache/commit/3c8a7d50271bc35859ee636583102c1bfa582b3c)
+:   pool: an unresolved firefly collector must not fail transfers
+
+[3bd6263d9b](https://github.com/dcache/dcache/commit/3bd6263d9b34fc82ca2a50ff9bc8766f190e872c)
+:   pool: fix checksum verification in the HEAD fallback of HTTP-TPC pulls
+
+[66ec5ebc36](https://github.com/dcache/dcache/commit/66ec5ebc36c6df4db63675255a899f4eb25c8ab1)
+:   webdav: take upload checksums from Digest and Repr-Digest
+
+[eda6016410](https://github.com/dcache/dcache/commit/eda601641018cb32d69a087b9e9dfefd4b227abf)
+:   pool, webdav: answer Want-Digest and Want-Repr-Digest independently
+
+[3fb6330a0a](https://github.com/dcache/dcache/commit/3fb6330a0a8374346f406fe2613ab39702c98aa1)
+:   fix(migration): back off after lock contention
+
+[13c52ce7ea](https://github.com/dcache/dcache/commit/13c52ce7ea8ed693ed20d205d95b1c63ae0b365f)
+:   dcache-view: add missing OIDC state parameter to bundled UI fix #8311
+
+[ab684e4941](https://github.com/dcache/dcache/commit/ab684e49416d442dcf1672416d02a99d1276a77b)
+:   webdav: send SciTags fireflies for uploads and downloads relayed by the door
+
+[c020381641](https://github.com/dcache/dcache/commit/c020381641bf8f6d87f28d2208cfaa7d2d3974e7)
+:   pool: add result code, file size, I/O mode, queue time and pool name to firefly storage statistics
+
+[e9fe1ee5f7](https://github.com/dcache/dcache/commit/e9fe1ee5f763583fcbd3f38a6d1505cf8ce59bc6)
+:   pool: report the data connection in firefly markers of HTTP-TPC transfers
+
+[db1d00336d](https://github.com/dcache/dcache/commit/db1d00336d48af40d5a38fc247806e99f777c8f6)
+:   pool: fix start-time and end-time of firefly end markers
+
+[a907467969](https://github.com/dcache/dcache/commit/a90746796947a3a9422b749cf88db59ce5679bf9)
+:   xrootd: take firefly flow-id of third-party copies from the source connection
+
+[8a0247059f](https://github.com/dcache/dcache/commit/8a0247059fedb2065d296b95312feb69dc5592c8)
+:   pool: take firefly flow-id of client transfers from the data connection
+
+[b3fe274c6b](https://github.com/dcache/dcache/commit/b3fe274c6b7dadba28cbc875bb479abe5cf6f9fc)
+:   pool: use pool host name as firefly syslog HOSTNAME
+
+[f0e56766e5](https://github.com/dcache/dcache/commit/f0e56766e50b6103e328c584cf679a72426fc76a)
+:   [maven-release-plugin] prepare for next development iteration
+
 ## Release 12.1.1
 
 ### Changes affecting multiple services

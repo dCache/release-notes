@@ -188,7 +188,23 @@
       <notes-url>release-notes-12.1.shtml</notes-url>
       <version-prefix>12.1.</version-prefix>
 
-      <release version="1" recommended="1">
+      <release version="2" recommended="1">
+        <date>15.12.2026</date>
+        <package name="Debian package">
+          <download-url>_VERSION-1_all.deb</download-url>
+          <md5sum>22ebfc62eaa3e181db8738dd9c94a166</md5sum>
+        </package>
+        <package name="rpm">
+          <download-url>-VERSION-1.noarch.rpm</download-url>
+          <md5sum>c446c68be499db2b7f0a917617d4fc41</md5sum>
+        </package>
+        <package name="tgz">
+          <download-url>-VERSION.tar.gz</download-url>
+          <md5sum>3c9c5ba3ca6dc8a202e39c987dbc8eb5</md5sum>
+        </package>
+      </release>
+
+      <release version="1">
         <date>24.11.2026</date>
         <package name="Debian package">
           <download-url>_VERSION-1_all.deb</download-url>
@@ -252,7 +268,23 @@
       <notes-url>release-notes-12.0.shtml</notes-url>
       <version-prefix>12.0.</version-prefix>
     
-     <release version="8" recommended="1">
+     <release version="9" recommended="1">
+        <date>15.12.2026</date>
+        <package name="Debian package">
+          <download-url>_VERSION-1_all.deb</download-url>
+          <md5sum>2c8d1abede0d7b70a491256d3cc8bffb</md5sum>
+        </package>
+        <package name="rpm">
+          <download-url>-VERSION-1.noarch.rpm</download-url>
+          <md5sum>166714c522278151e5bdae2c2e91d7a4</md5sum>
+        </package>
+        <package name="tgz">
+          <download-url>-VERSION.tar.gz</download-url>
+          <md5sum>44f29d5b12dca24cd85f852a8f73aff9</md5sum>
+        </package>
+      </release>
+
+      <release version="8">
         <date>24.11.2026</date>
         <package name="Debian package">
           <download-url>_VERSION-1_all.deb</download-url>
@@ -411,7 +443,23 @@
       <notes-url>release-notes-11.2.shtml</notes-url>
       <version-prefix>11.2.</version-prefix>
 
-      <release version="12" recommended="1">
+      <release version="13" recommended="1">
+        <date>15.12.2026</date>
+        <package name="Debian package">
+          <download-url>_VERSION-1_all.deb</download-url>
+          <md5sum>faffa7438f1b9e7d4dfa04132838b59c</md5sum>
+        </package>
+        <package name="rpm">
+          <download-url>-VERSION-1.noarch.rpm</download-url>
+          <md5sum>e696b264f055ad6f33563472feb81b50</md5sum>
+        </package>
+        <package name="tgz">
+          <download-url>-VERSION.tar.gz</download-url>
+          <md5sum>7887e2c864fe5e67447e4c4fa600cfe5</md5sum>
+        </package>
+      </release>
+
+      <release version="12">
         <date>24.11.2026</date>
         <package name="Debian package">
           <download-url>_VERSION-1_all.deb</download-url>

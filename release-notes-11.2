@@ -89,6 +89,68 @@ HTML header: <title>dCache 11.2 Release Notes</title>
 
 We want to thank Shawn McKee for his contributions.
 
+## Release 11.2.13
+
+### pool
+
+Migration tasks that failed because of lock contention, for example when pools replicate hot files to each other, were retried in lockstep. A failed task now releases the replica lock and waits 10 seconds, plus a random delay of up to 10 seconds after lock contention, before it is retried.
+
+SciTags fireflies describe transfers more accurately: the flow-id names the connection that carries the data, also for third-party copies, end markers report the right start and end times, and the syslog HOSTNAME is the pool's host name. With `pool.firefly.storage-statistics` enabled, end markers also report the result code, file size, I/O mode, mover queue time and pool name. See [#8304](https://github.com/dCache/dcache/issues/8304), [#8305](https://github.com/dCache/dcache/issues/8305) and [#8307](https://github.com/dCache/dcache/issues/8307).
+
+If the firefly collector did not resolve when the pool started, for example because DNS was unavailable after a power outage, transfers failed or finished without notifying the door and without a billing record until the domain was restarted. Fireflies no longer affect transfers, and the collector's name is looked up again until it resolves. See [#8398](https://github.com/dCache/dcache/issues/8398).
+
+A migration job in limit mode could treat a file as migrated and update or delete the source replica even though no copy had been created. Such files are now finished with a note about the replica deficit and the source is left unchanged. Partial success, with at least one but fewer copies than requested, is still accepted. See [#8294](https://github.com/dCache/dcache/issues/8294).
+
+### webdav
+
+The WebDAV door now sends the SciTags fireflies for uploads and downloads it relays; pools no longer send them for these transfers. Fireflies can be configured for the whole site with the new `dcache.enable.firefly` and `dcache.firefly.*` properties, to which the `pool.*` and the new `webdav.*` firefly properties default. Sites that enabled fireflies with `pool.enable.firefly` only must also set `webdav.enable.firefly` or `dcache.enable.firefly`.
+
+A request to `/.well-known/` without an endpoint name returned HTTP 500 with a stack trace, also in the frontend; it now returns 404.
+
+
+### Changelog 11.2.12..11.2.13
+
+<!-- git log 11.2.12..11.2.13 -no-merges -format='[%h](https://github.com/dcache/dcache/commit/%H)%n:   %s%n' -->
+
+[39cbea798c](https://github.com/dcache/dcache/commit/39cbea798cb64a8f8ea3ae80798d28a33e429646)
+:   [maven-release-plugin] prepare release 11.2.13
+
+[d86544b0c1](https://github.com/dcache/dcache/commit/d86544b0c1373c515a2bfd61c89ea9aeaaf25e6f)
+:   webdav: return 404 for well-known requests without child after ./well-known/
+
+[7417ed43f8](https://github.com/dcache/dcache/commit/7417ed43f8311ee77a84e31c4be370c6262332c0)
+:   migration: finish zero-copy limit deficits without source changes (#8384)
+
+[212487de02](https://github.com/dcache/dcache/commit/212487de02de810232880afabc322ea742076f37)
+:   hot file replication: back off after lock contention
+
+[4753da863b](https://github.com/dcache/dcache/commit/4753da863b5715dff1345ea1ba8c69a5ee033234)
+:   pool: an unresolved firefly collector must not fail transfers
+
+[ae58e10600](https://github.com/dcache/dcache/commit/ae58e1060058c3ff8f672bb9753a4f2393fcbc20)
+:   webdav: send SciTags fireflies for uploads and downloads relayed by the door
+
+[01d06a0658](https://github.com/dcache/dcache/commit/01d06a0658912f0dc55965deab13ad0ba4ff730e)
+:   pool: add result code, file size, I/O mode, queue time and pool name to firefly storage statistics
+
+[168cf43d0e](https://github.com/dcache/dcache/commit/168cf43d0e18a7bc0735807ad95568889ea2304b)
+:   pool: report the data connection in firefly markers of HTTP-TPC transfers
+
+[2b7705a639](https://github.com/dcache/dcache/commit/2b7705a639d6ec130f09b1d2fb4255323559c494)
+:   pool: fix start-time and end-time of firefly end markers
+
+[5b32708542](https://github.com/dcache/dcache/commit/5b32708542adb0c5b70d955ea5175c2e006319fb)
+:   xrootd: take firefly flow-id of third-party copies from the source connection
+
+[af10a1335d](https://github.com/dcache/dcache/commit/af10a1335d56241d24e8cb8a5ae4274635f48338)
+:   pool: take firefly flow-id of client transfers from the data connection
+
+[f20aa8ff91](https://github.com/dcache/dcache/commit/f20aa8ff91f91e4b577308fc097f9456d4de0196)
+:   pool: use pool host name as firefly syslog HOSTNAME
+
+[d6532939b3](https://github.com/dcache/dcache/commit/d6532939b3ecf3f16ea7452556ce9757a08abd73)
+:   [maven-release-plugin] prepare for next development iteration
+
 ## Release 11.2.12
 
 ### bulk
